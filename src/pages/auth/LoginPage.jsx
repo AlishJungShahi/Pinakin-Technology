@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react'
+import { Mail, Lock, AlertCircle, ArrowRight, Sparkles } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useToast } from '../../context/ToastContext'
 import Button from '../../components/common/Button'
 import Input from '../../components/common/Input'
 import Alert from '../../components/common/Alert'
@@ -15,6 +16,7 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const { login } = useAuth()
+  const toast = useToast()
   const navigate = useNavigate()
   const location = useLocation()
   const from = location.state?.from?.pathname || '/dashboard'
@@ -48,10 +50,21 @@ export default function LoginPage() {
     setIsSubmitting(false)
 
     if (result.success) {
+      toast.success(
+        `Welcome back, ${result.user?.name || 'Client'}!`,
+        'Authenticated'
+      )
       navigate(from, { replace: true })
     } else {
       setServerError(result.error)
+      toast.error(result.error, 'Authentication Failed')
     }
+  }
+
+  const fillDemoCreds = () => {
+    setEmail('client@pinakintech.com')
+    setPassword('password123')
+    toast.info('Filled demo credentials.', 'Credentials Auto-Filled')
   }
 
   return (
@@ -133,8 +146,20 @@ export default function LoginPage() {
 
           {/* Quick Demo Credentials helper */}
           <div className="mt-6 pt-5 border-t border-slate-100 text-center">
-            <p className="text-xs text-slate-500 mb-2">Development Demo Access</p>
-            <div className="inline-block bg-pinakin-50/60 border border-pinakin-200/80 rounded-lg p-2.5 text-xs text-slate-700 font-mono text-left w-full">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs text-slate-500">Development Demo Access</span>
+              <button
+                type="button"
+                onClick={fillDemoCreds}
+                className="text-[11px] font-semibold text-pinakin-600 hover:text-pinakin-700 underline"
+              >
+                Auto-fill
+              </button>
+            </div>
+            <div
+              onClick={fillDemoCreds}
+              className="cursor-pointer group hover:border-pinakin-400 inline-block bg-pinakin-50/60 border border-pinakin-200/80 rounded-xl p-2.5 text-xs text-slate-700 font-mono text-left w-full transition-colors"
+            >
               <div>Email: <span className="text-pinakin-700 font-semibold">client@pinakintech.com</span></div>
               <div>Pass: <span className="text-pinakin-700 font-semibold">password123</span></div>
             </div>
